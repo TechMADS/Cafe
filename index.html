@@ -1,0 +1,675 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Junction Cafe — Where Stories Brew</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:#F5E4D8;--warm-white:#F9EFE8;--gold:#E0B56A;--gold-light:#F9D5A3;
+  --gold-dark:#A46D39;--espresso:#2C1013;--mocha:#6D3E2F;--caramel:#B0783A;
+  --surface:#3D121B;--charcoal:#17060A;--text-primary:#F9EFE8;--text-muted:#D6B28F;
+  --border:rgba(255,255,255,0.09);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--espresso);color:var(--warm-white);overflow-x:hidden;cursor:none;}
+
+/* CURSOR */
+#cursor{position:fixed;width:14px;height:14px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:width .3s,height .3s,background .3s;mix-blend-mode:multiply;}
+#cursor-ring{position:fixed;width:40px;height:40px;border:1.5px solid var(--gold);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:width .3s,height .3s;}
+.cursor-hover #cursor{width:28px;height:28px;background:var(--gold-light);}
+.cursor-hover #cursor-ring{width:56px;height:56px;}
+@media(hover:none){#cursor,#cursor-ring{display:none;}body{cursor:auto;}}
+
+/* LOADER */
+#loader{position:fixed;inset:0;z-index:9999;background:var(--espresso);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;}
+.loader-circle{width:90px;height:90px;border-radius:50%;border:1px solid rgba(201,169,110,.3);position:absolute;animation:spinPulse 3s linear infinite;}
+.loader-logo{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,7vw,4.5rem);color:var(--gold);letter-spacing:.12em;opacity:0;transform:translateY(24px);animation:fadeUp 1s .3s forwards;}
+.loader-tag{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold-light);font-size:1rem;letter-spacing:.25em;text-transform:uppercase;opacity:0;animation:fadeUp 1s .8s forwards;}
+.loader-bar-wrap{width:200px;height:1px;background:rgba(201,169,110,.15);overflow:hidden;opacity:0;animation:fadeUp .5s 1s forwards;}
+.loader-bar{height:100%;width:0;background:var(--gold);animation:loadBar 2.2s 1.2s cubic-bezier(.4,0,.2,1) forwards;}
+.loader-pct{font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:.8rem;letter-spacing:.3em;opacity:0;animation:fadeUp .5s 1s forwards;}
+@keyframes fadeUp{to{opacity:1;transform:none;}}
+@keyframes loadBar{to{width:100%;}}
+@keyframes spinPulse{0%{transform:rotate(0deg) scale(1);opacity:.4;}50%{transform:rotate(180deg) scale(1.08);opacity:1;}100%{transform:rotate(360deg) scale(1);opacity:.4;}}
+#loader.hide{animation:loaderOut .9s forwards;}
+@keyframes loaderOut{to{opacity:0;transform:scale(1.04);pointer-events:none;}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:20px 5vw;display:flex;align-items:center;justify-content:space-between;transition:background .4s,box-shadow .4s;}
+nav.scrolled{background:rgba(28,11,14,.94);backdrop-filter:blur(16px);box-shadow:0 1px 0 rgba(255,255,255,.08);}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.45rem;color:var(--gold);letter-spacing:.08em;text-decoration:none;}
+.nav-links{display:flex;gap:32px;list-style:none;}
+.nav-links a{font-family:'Cormorant Garamond',serif;font-size:1rem;letter-spacing:.15em;text-transform:uppercase;color:var(--warm-white);text-decoration:none;position:relative;transition:color .3s;}
+nav.scrolled .nav-links a{color:var(--warm-white);}
+.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--gold);transition:width .35s;}
+.nav-links a:hover::after{width:100%;}
+.nav-links a:hover{color:var(--gold);}
+.nav-toggle{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px;}
+.nav-toggle span{display:block;width:26px;height:1.5px;background:var(--cream);transition:all .3s;}
+nav.scrolled .nav-toggle span{background:var(--mocha);}
+.nav-toggle.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg);}
+.nav-toggle.open span:nth-child(2){opacity:0;}
+.nav-toggle.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg);}
+.mobile-menu{display:none;position:fixed;inset:0;z-index:998;background:var(--espresso);flex-direction:column;align-items:center;justify-content:center;gap:34px;}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,5vw,2.3rem);color:var(--gold);text-decoration:none;letter-spacing:.1em;transition:color .3s;}
+.mobile-menu a:hover{color:var(--gold-light);}
+#scroll-bar{position:fixed;top:0;left:0;height:2px;background:var(--gold);z-index:10001;transition:width .1s;}
+
+/* HERO */
+#home{height:100vh;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.hero-slides{position:absolute;inset:0;}
+.hero-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;}
+.hero-slide.active{opacity:1;z-index:1;animation:heroZoom 8s ease forwards;}
+@keyframes heroZoom{from{transform:scale(1.06);}to{transform:scale(1);}}
+.hero-slide-bg{position:absolute;inset:0;background-size:cover;background-position:center;}
+.hero-slide-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(44,26,14,.78) 0%,rgba(44,26,14,.38) 60%,rgba(44,26,14,.7) 100%);}
+.hero-slide-info{position:absolute;bottom:13vh;left:8vw;z-index:2;max-width:480px;opacity:0;transform:translateY(20px);transition:opacity .8s .5s,transform .8s .5s;}
+.hero-slide.active .hero-slide-info{opacity:1;transform:none;}
+.hero-slide-tag{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.95rem;color:var(--gold-light);letter-spacing:.22em;text-transform:uppercase;margin-bottom:8px;}
+.hero-slide-name{font-family:'Playfair Display',serif;font-size:clamp(1.7rem,4vw,2.7rem);color:var(--cream);line-height:1.2;margin-bottom:10px;}
+.hero-slide-desc{font-family:'Cormorant Garamond',serif;font-size:1.08rem;color:rgba(253,249,243,.72);line-height:1.7;}
+.hero-center{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(3rem,10vw,7.5rem);color:var(--cream);line-height:1;letter-spacing:.04em;}
+.hero-title em{font-style:italic;color:var(--gold);display:block;}
+.hero-sub{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold-light);font-size:clamp(.9rem,2vw,1.3rem);letter-spacing:.3em;text-transform:uppercase;margin:18px 0 36px;}
+.hero-dots{position:absolute;bottom:4vh;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:10px;}
+.hero-dot{width:6px;height:6px;border-radius:50%;background:rgba(201,169,110,.35);cursor:pointer;transition:all .3s;border:none;}
+.hero-dot.active{background:var(--gold);width:22px;border-radius:3px;}
+.hero-scroll{position:absolute;bottom:4vh;right:6vw;z-index:3;writing-mode:vertical-rl;font-family:'Cormorant Garamond',serif;font-size:.72rem;letter-spacing:.25em;color:var(--gold-light);text-transform:uppercase;display:flex;align-items:center;gap:10px;}
+.hero-scroll::before{content:'';display:block;width:1px;height:55px;background:linear-gradient(to bottom,transparent,var(--gold));animation:scrollLine 2s ease-in-out infinite;}
+@keyframes scrollLine{0%,100%{opacity:.4;}50%{opacity:1;}}
+.btn-primary{display:inline-flex;align-items:center;gap:10px;padding:15px 38px;background:transparent;border:1px solid var(--gold);color:var(--cream);font-family:'Cormorant Garamond',serif;font-size:1rem;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:color .4s;position:relative;overflow:hidden;}
+.btn-primary::before{content:'';position:absolute;inset:0;background:var(--gold);transform:translateX(-101%);transition:transform .4s cubic-bezier(.4,0,.2,1);}
+.btn-primary:hover::before{transform:translateX(0);}
+.btn-primary:hover{color:var(--espresso);}
+.btn-primary span{position:relative;z-index:1;}
+
+/* SECTIONS */
+.section{padding:100px 6vw;}
+.section-label{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.88rem;color:var(--gold);letter-spacing:.3em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:12px;}
+.section-label::before{content:'';display:block;width:36px;height:1px;background:var(--gold);}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,5vw,3.3rem);line-height:1.2;color:var(--espresso);margin-bottom:22px;}
+.section-title em{font-style:italic;color:var(--gold-dark);}
+
+/* ABOUT */
+#about{background:var(--espresso);position:relative;overflow:hidden;padding:120px 6vw;}
+#about::before{content:'JUNCTION';position:absolute;font-family:'Playfair Display',serif;font-size:clamp(7rem,18vw,17rem);color:rgba(201,169,110,.04);top:50%;left:50%;transform:translate(-50%,-50%);letter-spacing:.1em;white-space:nowrap;pointer-events:none;font-weight:900;}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center;position:relative;z-index:1;}
+.about-images{position:relative;height:520px;}
+.about-img-main{position:absolute;right:0;top:0;width:75%;height:80%;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.5);}
+.about-img-main img,.about-img-accent img{width:100%;height:100%;object-fit:cover;}
+.about-img-accent{position:absolute;left:0;bottom:0;width:52%;height:52%;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4);border:3px solid var(--espresso);}
+.about-gold-line{position:absolute;left:40%;top:20%;width:1px;height:60%;background:var(--gold);opacity:.5;}
+.about-content .section-label{color:var(--gold-light);}
+.about-content .section-title{color:var(--cream);}
+.about-content .section-title em{color:var(--gold);}
+.about-body{font-family:'Cormorant Garamond',serif;font-size:1.12rem;line-height:1.9;color:rgba(250,246,239,.72);margin-bottom:28px;}
+.about-stats{display:flex;gap:36px;margin-top:36px;padding-top:36px;border-top:1px solid rgba(201,169,110,.18);}
+.about-stat-num{font-family:'Playfair Display',serif;font-size:2.4rem;color:var(--gold);font-weight:700;line-height:1;}
+.about-stat-label{font-family:'Cormorant Garamond',serif;font-size:.82rem;letter-spacing:.2em;color:var(--gold-light);text-transform:uppercase;margin-top:5px;}
+
+/* =========================================
+   MENU CARDS — modern cafe menu design
+   ========================================= */
+.menu-header{text-align:center;padding:0 6vw 50px;}
+
+#menu{background:linear-gradient(135deg,#3d121b 0%,#5c1f27 45%,#240a0f 100%);padding:100px 6vw 120px;position:relative;overflow:hidden;}
+#menu::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at top right,rgba(255,214,156,.08),transparent 22%),radial-gradient(circle at 18% 28%,rgba(255,255,255,.05),transparent 14%);pointer-events:none;}
+.menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:1440px;margin:0 auto;align-items:stretch;}
+.menu-card{position:relative;display:block;background:transparent;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.28);backdrop-filter:blur(6px);opacity:0;transform:translateY(22px) scale(.995);transition:opacity .55s ease,transform .55s ease,box-shadow .35s;min-height:420px;}
+.menu-card:hover{transform:translateY(-6px) scale(1.01);box-shadow:0 36px 88px rgba(0,0,0,.36);}
+.menu-card.reveal.visible{opacity:1;transform:none;}
+
+.menu-card-img{position:absolute;inset:0;z-index:0;display:block;}
+.menu-card-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease;}
+.menu-card:hover .menu-card-img img{transform:scale(1.06);}
+
+.menu-card-content{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;padding:26px 22px;height:100%;gap:12px;background:linear-gradient(to top,rgba(3,3,3,.55) 0%,rgba(3,3,3,.18) 35%,transparent 70%);} 
+.menu-card-tag{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.84rem;color:var(--gold);letter-spacing:.25em;text-transform:uppercase;}
+.menu-card-title{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,2.4vw,2.2rem);line-height:1.02;color:var(--warm-white);}
+.menu-card-desc{font-family:'Cormorant Garamond',serif;font-size:.98rem;line-height:1.6;color:rgba(255,255,255,.9);max-width:94%;}
+.menu-card-meta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;color:rgba(255,255,255,.95);}
+.menu-card-price{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold);font-weight:700;}
+.menu-card-time{font-family:'Cormorant Garamond',serif;font-size:.86rem;color:rgba(255,255,255,.85);display:flex;align-items:center;gap:6px;}
+.menu-card-button{margin-top:12px;padding:10px 28px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--warm-white);font-family:'Cormorant Garamond',serif;font-size:.88rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:all .28s;}
+.menu-card-button:hover{background:var(--gold);color:var(--espresso);border-color:transparent;transform:translateY(-2px);}
+.menu-header .section-title,.menu-header p{color:#fff;}
+.menu-header .section-label{color:var(--gold-light);}
+.menu-header p{max-width:700px;margin:12px auto 0;color:rgba(255,255,255,.78);font-family:'Cormorant Garamond',serif;}
+
+@media(max-width:1100px){.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:720px){.menu-grid{grid-template-columns:1fr;}.menu-card{min-height:auto;}.menu-card-content{padding:22px 20px 24px;}}
+
+/* RESERVATION */
+@media print{#reserve-section{page-break-inside:avoid;}}
+#reservation{background:linear-gradient(145deg,rgba(61,18,27,.95),rgba(53,12,20,.94) 40%,rgba(45,10,17,.98));padding:120px 6vw;position:relative;overflow:hidden;}
+#reservation::after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23f9d5a3' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4H-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");pointer-events:none;}
+.reservation-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start;position:relative;z-index:1;}
+.reservation-info .section-label{color:var(--gold-light);}
+.reservation-info .section-title{color:var(--warm-white);}
+.reservation-info .section-title em{color:var(--gold);}
+.reservation-body{font-family:'Cormorant Garamond',serif;font-size:1.08rem;line-height:1.9;color:rgba(255,255,255,.92);margin-bottom:28px;}
+.res-perks{list-style:none;display:flex;flex-direction:column;gap:12px;}
+.res-perks li{display:flex;align-items:center;gap:12px;font-family:'Cormorant Garamond',serif;font-size:1rem;color:rgba(249,239,232,.88);}
+.res-perks li::before{content:'✦';color:var(--gold);font-size:.55rem;}
+.form-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:36px;backdrop-filter:blur(12px);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.form-group{display:flex;flex-direction:column;gap:7px;margin-bottom:20px;}
+.form-group label{font-family:'Cormorant Garamond',serif;font-size:.77rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-light);}
+.form-group input,.form-group select,.form-group textarea{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:var(--warm-white);padding:12px 14px;font-family:'Cormorant Garamond',serif;font-size:1rem;letter-spacing:.05em;transition:border-color .3s,background .3s;outline:none;width:100%;border-radius:2px;}
+.form-group input::placeholder,.form-group textarea::placeholder{color:rgba(249,239,232,.5);}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--gold);background:rgba(249,239,232,.08);}
+.form-group select option{background:var(--espresso);}
+.form-group textarea{resize:vertical;min-height:85px;}
+.form-submit{width:100%;padding:15px;background:var(--gold);color:var(--espresso);border:none;cursor:pointer;font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:600;letter-spacing:.25em;text-transform:uppercase;transition:background .3s,transform .2s;}
+.form-submit:hover{background:var(--gold-light);transform:translateY(-1px);}
+.form-success{display:none;text-align:center;padding:28px 0;font-family:'Playfair Display',serif;font-style:italic;font-size:1.35rem;color:var(--gold);}
+
+/* LOCATIONS */
+#locations{background:var(--surface);padding:120px 6vw;}
+.locations-header{text-align:center;margin-bottom:60px;}
+.locations-header .section-title{color:var(--cream);}
+.locations-header .section-title em{color:var(--gold);}
+.locations-map-art{background:linear-gradient(135deg,var(--espresso) 0%,#3D2B1F 100%);border-radius:4px;padding:44px 32px;position:relative;overflow:hidden;}
+.locations-map-art::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(201,169,110,.07) 0%,transparent 70%);}
+.locations-map-title{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold-light);font-size:.83rem;letter-spacing:.25em;text-transform:uppercase;text-align:center;margin-bottom:28px;position:relative;z-index:1;}
+.branches-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px;}
+.branch-card{background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.04);padding:24px 20px;position:relative;overflow:hidden;transition:transform .4s,border-color .4s,box-shadow .4s;cursor:default;}
+.branch-card:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 18px 48px rgba(201,169,110,.1);}
+.branch-card.main-branch{border-color:rgba(201,169,110,.38);background:rgba(201,169,110,.05);}
+.branch-badge{position:absolute;top:12px;right:12px;background:var(--gold);color:var(--espresso);font-family:'Cormorant Garamond',serif;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;padding:3px 9px;}
+.branch-icon{font-size:1.6rem;margin-bottom:12px;}
+.branch-name{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--warm-white);margin-bottom:4px;}
+.branch-area{font-family:'Cormorant Garamond',serif;font-size:.82rem;color:rgba(255,255,255,.92);letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px;}
+.branch-hours{border-top:1px solid rgba(255,255,255,.06);padding-top:14px;margin-top:14px;}
+.branch-hours-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.branch-hours-label{font-family:'Cormorant Garamond',serif;font-size:.78rem;color:rgba(255,255,255,.62);letter-spacing:.08em;}
+.branch-hours-time{font-family:'Cormorant Garamond',serif;font-size:.88rem;color:var(--warm-white);}
+.branch-status{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-family:'Cormorant Garamond',serif;font-size:.78rem;}
+.status-dot{width:6px;height:6px;border-radius:50%;background:#6BA97F;animation:statusPulse 2s ease-in-out infinite;}
+@keyframes statusPulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.6;transform:scale(.85);}}
+.status-text{color:var(--gold);}
+
+/* MEMORIES */
+#memories{background:var(--espresso);padding:120px 6vw;}
+.memories-header{text-align:center;margin-bottom:60px;}
+.memories-header .section-label{justify-content:center;color:var(--gold-light);}
+.memories-header .section-label::before{display:none;}
+.memories-header .section-title{color:var(--cream);}
+.memories-header .section-title em{color:var(--gold);}
+.memories-masonry{columns:3;column-gap:18px;}
+.memory-card{break-inside:avoid;margin-bottom:18px;position:relative;overflow:hidden;cursor:pointer;border-radius:2px;}
+.memory-card:hover .memory-overlay{opacity:1;}
+.memory-card:hover .mem-img{transform:scale(1.04);}
+.mem-img{width:100%;display:block;object-fit:cover;transition:transform .6s cubic-bezier(.4,0,.2,1);}
+.memory-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(44,26,14,.95) 0%,rgba(44,26,14,.45) 60%,transparent 100%);opacity:0;transition:opacity .4s;padding:20px;display:flex;flex-direction:column;justify-content:flex-end;}
+.memory-story-tag{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.73rem;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;margin-bottom:5px;}
+.memory-story{font-family:'Cormorant Garamond',serif;font-size:.92rem;color:var(--cream);line-height:1.6;}
+
+/* CONTACT */
+#contact{background:var(--surface);padding:120px 6vw;}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start;}
+.contact-info-item{display:flex;gap:18px;align-items:flex-start;margin-bottom:28px;}
+.contact-icon{width:46px;height:46px;flex-shrink:0;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+.contact-info-label{font-family:'Cormorant Garamond',serif;font-size:.73rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:5px;}
+.contact-info-value{font-family:'Cormorant Garamond',serif;font-size:1rem;color:rgba(255,255,255,.95);line-height:1.7;}
+.contact-form .form-group input,.contact-form .form-group textarea{background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--espresso);padding:11px 0;border-radius:0;}
+.contact-form .form-group input:focus,.contact-form .form-group textarea:focus{border-color:var(--gold);background:transparent;}
+.contact-form .form-group input::placeholder,.contact-form .form-group textarea::placeholder{color:rgba(255,255,255,.55);}
+.contact-form .form-group label{color:rgba(255,255,255,.88);}
+.contact-submit{display:inline-flex;align-items:center;gap:12px;padding:15px 38px;background:var(--espresso);color:var(--gold);border:1px solid var(--espresso);font-family:'Cormorant Garamond',serif;font-size:1rem;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:all .4s;}
+.contact-submit:hover{background:var(--gold);color:var(--espresso);border-color:var(--gold);}
+
+#contact .section-label{color:var(--gold-light);}
+#contact .section-title{color:var(--warm-white);}
+#contact .section-title em{color:var(--gold);}
+
+/* FOOTER */
+footer{background:var(--charcoal);padding:65px 6vw 28px;}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:44px;margin-bottom:44px;padding-bottom:44px;border-bottom:1px solid rgba(201,169,110,.09);}
+.footer-brand-name{font-family:'Playfair Display',serif;font-size:1.7rem;font-style:italic;color:var(--gold);margin-bottom:12px;}
+.footer-brand-desc{font-family:'Cormorant Garamond',serif;font-size:1rem;line-height:1.8;color:rgba(250,246,239,.4);}
+.footer-social{display:flex;gap:12px;margin-top:22px;}
+.social-link{width:36px;height:36px;border:1px solid rgba(201,169,110,.18);display:flex;align-items:center;justify-content:center;color:var(--gold-light);font-size:.82rem;text-decoration:none;transition:all .3s;font-family:'Cormorant Garamond',serif;}
+.social-link:hover{border-color:var(--gold);background:rgba(201,169,110,.1);color:var(--gold);}
+.footer-col-title{font-family:'Cormorant Garamond',serif;font-size:.77rem;letter-spacing:.25em;text-transform:uppercase;color:var(--warm-white);font-weight:600;margin-bottom:18px;}
+.footer-col-links{list-style:none;display:flex;flex-direction:column;gap:11px;}
+.footer-col-links a{font-family:'Cormorant Garamond',serif;font-size:1rem;color:rgba(250,246,239,.85);text-decoration:none;letter-spacing:.04em;transition:color .3s;}
+.footer-col-links a:hover{color:var(--gold-light);}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+.footer-copy{font-family:'Cormorant Garamond',serif;font-size:.83rem;color:rgba(250,246,239,.22);letter-spacing:.1em;}
+.footer-tagline{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.88rem;color:rgba(201,169,110,.38);}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .9s cubic-bezier(.4,0,.2,1),transform .9s cubic-bezier(.4,0,.2,1);}
+.reveal.visible{opacity:1;transform:none;}
+.reveal-left{opacity:0;transform:translateX(-55px);transition:opacity .9s,transform .9s;}
+.reveal-left.visible{opacity:1;transform:none;}
+.reveal-right{opacity:0;transform:translateX(55px);transition:opacity .9s,transform .9s;}
+.reveal-right.visible{opacity:1;transform:none;}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .about-grid,.reservation-grid,.contact-grid{grid-template-columns:1fr;gap:44px;}
+  .about-images{height:300px;}
+  .about-img-main{width:82%;}
+  .footer-top{grid-template-columns:1fr 1fr;}
+  .memories-masonry{columns:2;}
+  .about-stats{gap:22px;}
+  .form-row{grid-template-columns:1fr;}
+}
+@media(max-width:600px){
+  .nav-links{display:none;}
+  .nav-toggle{display:flex;}
+  .section{padding:65px 5vw;}
+  #about,#reservation,#memories,#locations{padding:75px 5vw;}
+  .about-images{height:240px;}
+  .about-img-accent{width:55%;height:55%;}
+  .memories-masonry{columns:1;}
+  .footer-top{grid-template-columns:1fr;gap:28px;}
+  .footer-bottom{flex-direction:column;text-align:center;}
+  .hero-slide-info{bottom:18vh;left:5vw;max-width:88vw;}
+  .form-card{padding:22px 16px;}
+  .reservation-info{order:1;}
+  .reservation-grid > div:last-child{order:2;}
+  .book-arrow{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="scroll-bar"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-circle"></div>
+  <div class="loader-logo">Junction Cafe</div>
+  <div class="loader-tag">Where Every Sip Tells a Story</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-pct" id="loader-pct">0%</div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#home" class="nav-logo">Junction</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#reservation">Reserve</a></li>
+    <li><a href="#locations">Locations</a></li>
+    <li><a href="#memories">Memories</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#home" onclick="closeMM()">Home</a>
+  <a href="#about" onclick="closeMM()">About</a>
+  <a href="#menu" onclick="closeMM()">Menu</a>
+  <a href="#reservation" onclick="closeMM()">Reserve</a>
+  <a href="#locations" onclick="closeMM()">Locations</a>
+  <a href="#memories" onclick="closeMM()">Memories</a>
+  <a href="#contact" onclick="closeMM()">Contact</a>
+</div>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-slides" id="heroSlides"></div>
+  <div class="hero-center">
+    <div class="hero-title reveal">Junction<em>Cafe</em></div>
+    <div class="hero-sub reveal">Pondicherry . Since 2018</div>
+    <a href="#reservation" class="btn-primary reveal"><span>Reserve a Table</span></a>
+  </div>
+  <div class="hero-dots" id="heroDots"></div>
+  <div class="hero-scroll">Scroll Down</div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-images reveal-left">
+      <div class="about-img-main">
+        <img id="aboutMainImg" src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=700&q=80&auto=format&fit=crop" alt="Junction Cafe interior" loading="lazy">
+      </div>
+      <div class="about-img-accent">
+        <img id="aboutAccentImg" src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400&q=80&auto=format&fit=crop" alt="Cafe corner" loading="lazy">
+      </div>
+      <div class="about-gold-line"></div>
+    </div>
+    <div class="about-content reveal-right">
+      <div class="section-label">Our Story</div>
+      <h2 class="section-title">More than a café,<br><em>a feeling.</em></h2>
+      <p class="about-body">Nestled in the heart of Pondicherry, Junction Cafe was born from a simple belief — that the best conversations happen over a perfect cup. Since 2018, we've been crafting moments that linger long after the last sip, blending artisanal flavours with a space that feels like home.</p>
+      <p class="about-body">From our flagship branch in Villianur to our warm outposts across South Tamil Nadu, every Junction is a place where strangers become friends, and friends become family.</p>
+      <div class="about-stats">
+        <div><div class="about-stat-num">5</div><div class="about-stat-label">Branches</div></div>
+        <div><div class="about-stat-num">6+</div><div class="about-stat-label">Years</div></div>
+        <div><div class="about-stat-num">50k+</div><div class="about-stat-label">Happy Guests</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU BOOK -->
+<section id="menu">
+  <div class="menu-header reveal">
+    <div class="section-label" style="justify-content:center;">Our Offerings</div>
+    <h2 class="section-title" style="text-align:center;">Discover Our <em>Menu</em></h2>
+    <p style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:rgba(255,255,255,.78);margin-top:6px;">Explore chef-crafted flavours in a fresh, modern menu layout.</p>
+  </div>
+
+  <div class="menu-grid" id="menuGrid"></div>
+</section>
+
+<!-- RESERVATION -->
+<section id="reservation">
+  <div class="reservation-grid">
+    <div class="reservation-info reveal-left">
+      <div class="section-label">Book a Table</div>
+      <h2 class="section-title">Reserve your<br><em>perfect moment.</em></h2>
+      <p class="reservation-body">Whether it's a quiet afternoon escape, a birthday celebration, or a business lunch — we have the perfect corner waiting for you.</p>
+      <ul class="res-perks">
+        <li>Curated ambience for every occasion</li>
+        <li>Personalized table settings on request</li>
+        <li>Priority service for reservations</li>
+        <li>Special packages for celebrations</li>
+        <li>Confirmed via WhatsApp within 2 hours</li>
+      </ul>
+    </div>
+    <div class="reveal-right">
+      <div class="form-card">
+        <form id="resForm" onsubmit="submitRes(event)">
+          <div class="form-row">
+            <div class="form-group"><label>Your Name</label><input type="text" placeholder="Full Name" required></div>
+            <div class="form-group"><label>Phone</label><input type="tel" placeholder="+91 00000 00000" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Date</label><input type="date" required></div>
+            <div class="form-group"><label>Time</label><input type="time" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Guests</label><select><option>1 Person</option><option>2 People</option><option>3–4 People</option><option>5–6 People</option><option>7+ People</option></select></div>
+            <div class="form-group"><label>Branch</label><select><option>Villianur (Main)</option><option>Villupuram</option><option>Cuddalore</option><option>Tindivanam</option><option>Panruti</option></select></div>
+          </div>
+           <div class="form-group"><label>Table Number</label><select><option>Tb-01</option><option>Tb-02</option><option>Tb-03</option><option>Tb-04</option><option>Tb-05</option><option>Tb-06</option><option>Tb-07</option><option>Tb-08</option></select></div>
+          <div class="form-group"><label>Special Requests</label><textarea placeholder="Occasion, dietary needs, anything special…"></textarea></div>
+          <button type="submit" class="form-submit">Confirm Reservation</button>
+        </form>
+        <div class="form-success" id="resSuccess">✦ &nbsp; Table reserved! We'll confirm shortly. &nbsp; ✦</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOCATIONS -->
+<section id="locations">
+  <div class="locations-header reveal">
+    <div class="section-label" style="justify-content:center;">Find Us</div>
+    <h2 class="section-title">Our <em>Branches</em></h2>
+    <p style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:var(--text-muted);margin-top:7px;">Five corners of warmth across South Tamil Nadu</p>
+  </div>
+  <div class="locations-map-art reveal">
+    <div class="locations-map-title">✦ Junction Cafe Locations · South Tamil Nadu ✦</div>
+    <div class="branches-grid" id="branchesGrid"></div>
+  </div>
+</section>
+
+<!-- MEMORIES -->
+<section id="memories">
+  <div class="memories-header reveal">
+    <div class="section-label">Captured Moments</div>
+    <h2 class="section-title">Our <em>Memories</em></h2>
+    <p style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:rgba(250,246,239,.45);margin-top:7px;">Real stories. Real warmth. Real Junction.</p>
+  </div>
+  <div class="memories-masonry" id="memoriesGrid"></div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="reveal-left">
+      <div class="section-label">Get in Touch</div>
+      <h2 class="section-title">We'd love to<br><em>hear from you.</em></h2>
+      <div style="margin-top:36px;">
+        <div class="contact-info-item"><div class="contact-icon">📍</div><div><div class="contact-info-label">Main Branch</div><div class="contact-info-value">Villianur, Pondicherry — 605 110</div></div></div>
+        <div class="contact-info-item"><div class="contact-icon">📞</div><div><div class="contact-info-label">Phone</div><div class="contact-info-value">+91 98765 43210<br>+91 04132 00000</div></div></div>
+        <div class="contact-info-item"><div class="contact-icon">✉</div><div><div class="contact-info-label">Email</div><div class="contact-info-value">hello@junctioncafe.in</div></div></div>
+        <div class="contact-info-item"><div class="contact-icon">⏰</div><div><div class="contact-info-label">Hours</div><div class="contact-info-value">Mon–Sun · 7:00 AM – 10:30 PM</div></div></div>
+      </div>
+    </div>
+    <div class="reveal-right">
+      <form class="contact-form" onsubmit="submitContact(event)">
+        <div class="form-group"><label>Your Name</label><input type="text" placeholder="How shall we address you?" required></div>
+        <div class="form-group"><label>Email</label><input type="email" placeholder="your@email.com" required></div>
+        <div class="form-group"><label>Message</label><textarea placeholder="Tell us what's on your mind…" style="min-height:120px;" required></textarea></div>
+        <button type="submit" class="contact-submit"><span>Send Message</span> →</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand-name">Junction Cafe</div>
+      <div class="footer-brand-desc">A place where the aroma of freshly brewed coffee meets the warmth of genuine connection. Five branches, one heartbeat.</div>
+      <div class="footer-social">
+        <a class="social-link" href="#" title="Instagram">Ig</a>
+        <a class="social-link" href="#" title="Facebook">Fb</a>
+        <a class="social-link" href="#" title="WhatsApp">Wa</a>
+        <a class="social-link" href="#" title="YouTube">Yt</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Quick Links</div>
+      <ul class="footer-col-links">
+        <li><a href="#home">Home</a></li><li><a href="#about">About Us</a></li>
+        <li><a href="#menu">Our Menu</a></li><li><a href="#reservation">Reserve</a></li>
+        <li><a href="#memories">Memories</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Branches</div>
+      <ul class="footer-col-links">
+        <li><a href="#locations">Villianur, Pondicherry</a></li>
+        <li><a href="#locations">Villupuram</a></li>
+        <li><a href="#locations">Cuddalore</a></li>
+        <li><a href="#locations">Tindivanam</a></li>
+        <li><a href="#locations">Panruti</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Hours</div>
+      <ul class="footer-col-links">
+        <li><a href="#">Mon – Fri: 7am – 10:30pm</a></li>
+        <li><a href="#">Saturday: 7am – 11pm</a></li>
+        <li><a href="#">Sunday: 8am – 10:30pm</a></li>
+        <li><a href="#">Holidays: 8am – 9pm</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2026 . All rights reserved. Designed by <a href="https://www.techgajana.org" target="_blank" style="color: var(--gold); text-decoration: none; font-weight: 600;">TechGajana Pvt. Ltd.</a></p>
+    <div class="footer-tagline">"Where every sip tells a story."</div>
+  </div>
+</footer>
+
+<script>
+/* ====== CURSOR ====== */
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function animC(){cur.style.left=mx+'px';cur.style.top=my+'px';rx+=(mx-rx)*.15;ry+=(my-ry)*.15;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animC);})();
+document.querySelectorAll('a,button,.branch-card,.memory-card,.book-cover-3d').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('cursor-hover'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('cursor-hover'));
+});
+
+/* ====== LOADER ====== */
+const loader=document.getElementById('loader'),pctEl=document.getElementById('loader-pct');
+let p=0;
+const pi=setInterval(()=>{
+  p=Math.min(p+Math.random()*11,100);
+  pctEl.textContent=Math.floor(p)+'%';
+  if(p>=100){clearInterval(pi);setTimeout(()=>{loader.classList.add('hide');setTimeout(()=>{loader.style.display='none';initReveal();},900);},300);}
+},75);
+
+/* ====== NAV ====== */
+const navbar=document.getElementById('navbar');
+const navToggle=document.getElementById('navToggle');
+const mobileMenu=document.getElementById('mobileMenu');
+window.addEventListener('scroll',()=>{
+  navbar.classList.toggle('scrolled',window.scrollY>55);
+  const s=window.scrollY/(document.body.scrollHeight-window.innerHeight);
+  document.getElementById('scroll-bar').style.width=(s*100)+'%';
+});
+navToggle.addEventListener('click',()=>{navToggle.classList.toggle('open');mobileMenu.classList.toggle('open');});
+function closeMM(){navToggle.classList.remove('open');mobileMenu.classList.remove('open');}
+
+/* ====== IMAGE CONFIGURATION — PASTE YOUR URLS HERE ====== */
+const imgConfig={
+  // HERO SECTION (5 images for rotating slides)
+  heroImg1:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=1200&q=80&auto=format&fit=crop',
+  heroImg2:'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=1200&q=80&auto=format&fit=crop',
+  heroImg3:'https://i.pinimg.com/1200x/91/28/e1/9128e12daec4faed69c9f9fac305e0ec.jpg',
+  heroImg4:'https://i.pinimg.com/736x/a8/e3/ee/a8e3eed1e28bb43d197447f7dc330989.jpg',
+  heroImg5:'https://images.unsplash.com/photo-1579954115545-a95591f28bfc?w=1200&q=80&auto=format&fit=crop',
+  // ABOUT SECTION
+  aboutMainImg:'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=700&q=80&auto=format&fit=crop',
+  aboutAccentImg:'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400&q=80&auto=format&fit=crop',
+  // MENU ITEMS (15 images)
+  menuImg1:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&q=80&auto=format&fit=crop',
+  menuImg2:'https://i.pinimg.com/1200x/91/28/e1/9128e12daec4faed69c9f9fac305e0ec.jpg',
+  menuImg3:'https://images.unsplash.com/photo-1579954115545-a95591f28bfc?w=600&q=80&auto=format&fit=crop',
+  menuImg4:'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=600&q=80&auto=format&fit=crop',
+  menuImg5:'https://i.pinimg.com/736x/a8/e3/ee/a8e3eed1e28bb43d197447f7dc330989.jpg',
+  menuImg6:'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600&q=80&auto=format&fit=crop',
+  menuImg7:'https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?w=600&q=80&auto=format&fit=crop',
+  menuImg8:'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=600&q=80&auto=format&fit=crop',
+  menuImg9:'https://i.pinimg.com/736x/5c/c6/e1/5cc6e106f6cddd4030d042ac40c1badc.jpg',
+};
+
+/* ====== HERO ====== */
+const heroItems=[
+  {name:'Signature Cold Brew',desc:'Steeped for 18 hours — bold, smooth, unforgettable.',tag:'Bestseller',img:imgConfig.heroImg1},
+  {name:'Sunrise Waffles',desc:'Crisp golden waffles with berries and house-made caramel.',tag:'All-Day Breakfast',img:imgConfig.heroImg2},
+  {name:'Masala Chai Latte',desc:'Fragrant spices, steamed milk — warmth in every cup.',tag:'Fan Favourite',img:imgConfig.heroImg3},
+  {name:'Avocado Toast Deluxe',desc:'Heritage sourdough, smashed avocado, poached egg. Perfect.',tag:'Healthy Pick',img:imgConfig.heroImg4},
+  {name:'Espresso Affogato',desc:'Vanilla gelato drowned in dark espresso. Pure indulgence.',tag:"Chef's Special",img:imgConfig.heroImg5},
+];
+const slidesC=document.getElementById('heroSlides'),dotsC=document.getElementById('heroDots');
+let curSlide=0;
+heroItems.forEach((item,i)=>{
+  const s=document.createElement('div');s.className='hero-slide'+(i===0?' active':'');
+  s.innerHTML=`<div class="hero-slide-bg" style="background-image:url('${item.img}')"></div><div class="hero-slide-overlay"></div><div class="hero-slide-info"><div class="hero-slide-tag">${item.tag}</div><div class="hero-slide-name">${item.name}</div><div class="hero-slide-desc">${item.desc}</div></div>`;
+  slidesC.appendChild(s);
+  const d=document.createElement('button');d.className='hero-dot'+(i===0?' active':'');d.onclick=()=>goSlide(i);dotsC.appendChild(d);
+});
+function goSlide(n){
+  document.querySelectorAll('.hero-slide').forEach((s,i)=>s.classList.toggle('active',i===n));
+  document.querySelectorAll('.hero-dot').forEach((d,i)=>d.classList.toggle('active',i===n));
+  curSlide=n;
+}
+setInterval(()=>goSlide((curSlide+1)%heroItems.length),5200);
+
+/* ====== MENU BOOK — SWIPE/DRAG ====== */
+const menuItems=[
+  {name:'Signature Cold Brew',price:'₹220',time:'2 mins',tag:'Beverages',desc:'Our slow-steeped 18-hour cold brew — silky smooth with notes of dark chocolate and a lingering caramel finish. Best enjoyed over ice.',img:imgConfig.menuImg1},
+  {name:'Masala Chai Latte',price:'₹140',time:'5 mins',tag:'Beverages',desc:'A fragrant blend of cardamom, cinnamon, ginger and black tea with velvety steamed milk. A cup of home in every sip.',img:imgConfig.menuImg2},
+  {name:'Espresso Affogato',price:'₹180',time:'3 mins',tag:'Desserts',desc:'A classic Italian indulgence — rich vanilla gelato drowned in a double shot of our house espresso. Served with a biscotti.',img:imgConfig.menuImg3},
+  {name:'Sunrise Waffles',price:'₹290',time:'12 mins',tag:'Breakfast',desc:'Crisp Belgian waffles topped with fresh seasonal berries, house-made caramel drizzle, and a dusting of powdered sugar. Pure morning joy.',img:imgConfig.menuImg4},
+  {name:'Avocado Toast Deluxe',price:'₹320',time:'10 mins',tag:'All-Day',desc:'Heritage sourdough grilled golden, smashed ripe avocado, poached egg, cherry tomatoes, chilli flakes, and a squeeze of lemon.',img:imgConfig.menuImg5},
+  {name:'Classic Club Sandwich',price:'₹260',time:'8 mins',tag:'Mains',desc:'Triple-decker toasted bread with grilled chicken, cheddar, crispy lettuce, tomato, and our secret house mayo. Served with fries.',img:imgConfig.menuImg6},
+  {name:'Truffle Mushroom Pasta',price:'₹380',time:'18 mins',tag:'Mains',desc:'Al dente fettuccine tossed with wild mushrooms, truffle oil, garlic cream, and aged parmesan. Earthy, rich, irresistible.',img:imgConfig.menuImg7},
+  {name:'Belgian Brownie Stack',price:'₹220',time:'5 mins',tag:'Desserts',desc:'Three layers of warm fudgy brownie, vanilla bean ice cream, chocolate ganache, and crushed hazelnuts. For when only chocolate will do.',img:imgConfig.menuImg8},
+  {name:'Mango Passionfruit Smoothie',price:'₹195',time:'4 mins',tag:'Beverages',desc:'A tropical burst — Alphonso mango blended with passionfruit pulp, coconut milk, and a hint of lime. Fresh, vibrant, summery.',img:imgConfig.menuImg9},
+];
+
+const menuGrid=document.getElementById('menuGrid');
+function renderMenuCards(){
+  if(!menuGrid)return;
+  menuGrid.innerHTML='';
+  menuItems.forEach((item,index)=>{
+    const card=document.createElement('article');
+    card.className='menu-card reveal';
+    card.setAttribute('role','article');
+    card.style.transitionDelay = `${index * 0.08}s`;
+    card.innerHTML=`
+      <div class="menu-card-img" aria-hidden="true"><img src="${item.img}" alt="${item.name}" loading="lazy"></div>
+      <div class="menu-card-content">
+        <div>
+          <div class="menu-card-tag">${item.tag}</div>
+          <div class="menu-card-title">${item.name}</div>
+        </div>
+        <div class="menu-card-desc">${item.desc}</div>
+        <div class="menu-card-meta">
+          <div class="menu-card-price">${item.price}</div>
+          <div class="menu-card-time">⏱ ${item.time}</div>
+        </div>
+        <button class="menu-card-button" aria-label="Order ${item.name}">Order Now</button>
+      </div>`;
+    menuGrid.appendChild(card);
+  });
+}
+renderMenuCards();
+
+// Update About images from config
+document.getElementById('aboutMainImg').src=imgConfig.aboutMainImg;
+document.getElementById('aboutAccentImg').src=imgConfig.aboutAccentImg;
+
+/* ====== BRANCHES ====== */
+const branches=[
+  {name:'Junction Cafe',area:'Villianur, Pondicherry',main:true,icon:'🏠',open:'7:00 AM',close:'10:30 PM'},
+  {name:'Junction Cafe',area:'Villupuram',main:false,icon:'☕',open:'7:30 AM',close:'10:00 PM'},
+  {name:'Junction Cafe',area:'Cuddalore',main:false,icon:'☕',open:'7:30 AM',close:'10:00 PM'},
+  {name:'Junction Cafe',area:'Tindivanam',main:false,icon:'☕',open:'8:00 AM',close:'9:30 PM'},
+  {name:'Junction Cafe',area:'Panruti',main:false,icon:'☕',open:'8:00 AM',close:'9:30 PM'},
+];
+const bGrid=document.getElementById('branchesGrid');
+branches.forEach(b=>{
+  const c=document.createElement('div');c.className='branch-card'+(b.main?' main-branch':'');
+  c.innerHTML=`${b.main?'<span class="branch-badge">Main Branch</span>':''}<div class="branch-icon">${b.icon}</div><div class="branch-name">${b.name}</div><div class="branch-area">${b.area}</div><div class="branch-hours"><div class="branch-hours-row"><span class="branch-hours-label">Opens</span><span class="branch-hours-time">${b.open}</span></div><div class="branch-hours-row"><span class="branch-hours-label">Closes</span><span class="branch-hours-time">${b.close}</span></div><div class="branch-status"><div class="status-dot"></div><span class="status-text">Open Today</span></div></div>`;
+  bGrid.appendChild(c);
+});
+
+/* ====== MEMORIES — real photos ====== */
+const memories=[
+  {img:'https://i.pinimg.com/1200x/7d/d1/16/7dd116df8919af3ab389eb552345fc19.jpg',h:340,tag:'Birthday Celebration',story:'Priya turned 25 here. She said no one had ever surprised her like this before. We made sure they never forgot it.'},
+  {img:'https://i.pinimg.com/736x/e9/40/54/e9405485a6746ebea30a4dbd3f669aa4.jpg',h:260,tag:'The Gossip Table',story:'Table 7. Every Thursday. The same four friends who put the world to rights over cold brew and waffles.'},
+  {img:'https://i.pinimg.com/736x/d5/90/8c/d5908caf251d04c8d992d314cd82bb5e.jpg',h:300,tag:'Surprise!',story:'He thought it was just a dinner. She had different plans. Forty balloons and one very confused, very happy man.'},
+  {img:'https://i.pinimg.com/736x/1b/a7/ad/1ba7ad1471e78a2dbc6f1822ee552735.jpg',h:220,tag:'Study Dates',story:'They met here during exams. Now they come back every semester to remember that first awful coffee they shared.'},
+  {img:'https://i.pinimg.com/736x/3b/f8/83/3bf88316196e5c023e14ae1085b9a5bf.jpg',h:350,tag:'The Proposal',story:'He practiced that speech 11 times at the counter before she walked in. She said yes before he finished.'},
+  {img:'https://i.pinimg.com/736x/be/a1/32/bea132089a6002a17aee9a3c12259d4b.jpg',h:270,tag:'First Steps',story:"Little Arjun took his first steps right here, between the chairs, while his parents forgot their chai completely."},
+  {img:'https://i.pinimg.com/1200x/e8/7a/5e/e87a5ed4501e7849b80ec9099409a974.jpg',h:310,tag:'Graduation Day',story:'Three years of mochas leading to this moment. She cried. We cried. Everyone in the cafe kind of cried.'},
+  {img:'https://i.pinimg.com/736x/52/76/dd/5276dde431dbd424bf97e6e3258c54ca.jpg',h:240,tag:'Rainy Evening',story:'They ran in from the rain, strangers. They left two hours later, laughing, trading numbers. That was in 2021.'},
+  {img:'https://i.pinimg.com/1200x/9d/87/5f/9d875f7823fdbac1cc405438ab3eaccc.jpg',h:280,tag:'Open Mic Night',story:'Every last Friday. Some voices are rough. Some are extraordinary. All are brave. Junction loves them all.'},
+  {img:'https://i.pinimg.com/1200x/7a/d6/66/7ad666b5e59a72f87f8ce26a1ee059c6.jpg',h:260,tag:'Golden Years',story:'Every Sunday morning since we opened. Same table, same order, same smile. Fifty-two years and still going.'},
+];
+const mGrid=document.getElementById('memoriesGrid');
+memories.forEach(m=>{
+  const c=document.createElement('div');c.className='memory-card reveal';
+  c.innerHTML=`<img class="mem-img" src="${m.img}" alt="${m.tag}" loading="lazy" style="height:${m.h}px;"><div class="memory-overlay"><div class="memory-story-tag">${m.tag}</div><div class="memory-story">${m.story}</div></div>`;
+  mGrid.appendChild(c);
+});
+
+/* ====== REVEAL ====== */
+function initReveal(){
+  const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:.1,rootMargin:'0px 0px -36px 0px'});
+  document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el=>obs.observe(el));
+}
+
+/* ====== FORMS ====== */
+function submitRes(e){e.preventDefault();document.getElementById('resForm').style.display='none';document.getElementById('resSuccess').style.display='block';}
+function submitContact(e){e.preventDefault();e.target.innerHTML='<div style="font-family:\'Cormorant Garamond\',serif;font-style:italic;font-size:1.2rem;color:var(--gold-dark);padding:20px 0;">✦ Message sent! We\'ll be in touch soon.</div>';}
+</script>
+</body>
+</html>
